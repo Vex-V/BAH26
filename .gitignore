@@ -1,0 +1,36 @@
+# ─── Python ───
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ─── Virtual environments ───
+.venv/
+venv/
+env/
+
+# ─── Data & model artifacts (large / regenerable — not for git) ───
+data/
+outputs/
+pretrained/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.nc
+*.h5
+*.pkl
+
+# ─── Comparison site (deployed separately to Vercel from the site/ folder) ───
+site/
+
+# ─── Claude Code local state ───
+.claude/
+CLAUDE.md
+# ─── OS / editor cruft ───
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

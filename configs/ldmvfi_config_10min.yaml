@@ -1,0 +1,46 @@
+model:
+  input_channels: 1
+  base_channels: 64
+
+autoencoder:
+  latent_channels: 4
+  downscale_factor: 8             # 256 -> 32 latent
+  frame_keys: [gt]                # train VAE on 1 frame/triplet (~3x fewer samples).
+                                  # A triplet's 3 frames are near-duplicates, so this
+                                  # barely reduces diversity. Use [input_0, input_1, gt] for all 3.
+  epochs: 40
+  batch_size: 16                # 8 GB friendly (VAE @256x256 is memory-heavy); raise on bigger GPUs
+  learning_rate: 1.0e-4         # note: needs the '.0' — YAML parses bare 1e-4 as a string
+  grad_clip: 1.0
+  loss:
+    reconstruction_weight: 1.0
+    kl_weight: 0.01               # drop to 0.001 if VAE output is blurry / collapses
+  checkpoint_dir: outputs/checkpoints/ldmvfi_ae_10min   # separate from the 5-min VAE
+
+diffusion:
+  timesteps: 1000
+  beta_schedule: linear           # or "cosine"
+  beta_start: 0.0001
+  beta_end: 0.02
+  epochs: 200                  # reduced from 200 for a laptop-friendly run; diffusion
+                                  # converges gradually so this gives a representative model
+  batch_size: 16                 # 8 GB friendly; diffusion + frozen VAE encode is memory-heavy
+  learning_rate: 1.0e-4
+  optimizer: AdamW
+  weight_decay: 0.0
+  grad_clip: 1.0
+  ema_decay: 0.9999
+  checkpoint_dir: outputs/checkpoints/ldmvfi_diff_10min   # separate from the 5-min diffusion U-Net
+
+inference:
+  ddim_steps: 50
+  ddim_eta: 0.0                   # 0 == deterministic DDIM
+
+data:
+  processed_dir: data/processed_10min   # harder 10-min-gap dataset (t, t+10, t+20)
+  num_workers: 10                 # VAE loading is CPU-bound (npz decompress); 16-core CPU
+  pin_memory: true
+
+hardware:
+  device: cuda
+  precision: 16

@@ -1,0 +1,53 @@
+# Data pipeline configuration
+# NOTE: the downloaded data is GOES-19 ABI-L2-CMIPC (CONUS domain, 5-min cadence),
+# not Full Disk. The models here use the 10-min-gap triplets
+# (t, t+10min as ground_truth, t+20min) produced by `preprocess.py --gap-min 10`
+# into data/processed_10min/. This file documents the raw download + preprocessing
+# defaults; it is not loaded by code.
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed_10min
+  insat_dir: data/insat
+
+download:
+  satellite: 19
+  product: ABI-L2-CMIPC      # CONUS, 5-min cadence
+  channel: 13                # 10.35 um TIR (Clean IR window)
+  # June 1-7, 2025 == Julian days 152-158
+  julian_start: 152
+  julian_end: 158
+  year: 2025
+
+normalization:
+  bt_min: 180.0              # Kelvin (cold cloud tops)
+  bt_max: 330.0             # Kelvin (warm surface)
+  # normalized = (clip(BT, bt_min, bt_max) - bt_min) / (bt_max - bt_min)
+
+patching:
+  patch_size: 256
+  stride: 256               # 256 == no overlap (smallest on disk); lower adds overlap
+  max_offdisk_fraction: 0.3 # discard patches with >30% zero (space) pixels
+  variance_threshold: 0.001 # on [0,1] data
+  low_variance_keep: 0.2    # keep 20% of low-variance ("boring") patches
+
+storage:
+  # Patches are saved as zlib-compressed .npz with float16 arrays. Combined with
+  # non-overlapping tiling and triplet_step below, this keeps the train split at
+  # a few GB instead of ~90 GB. float16 gives ~0.07 K resolution on [0,1] BT.
+  dtype: float16
+  format: npz_compressed
+
+split:
+  # time-ordered split — never random (adjacent frames are near-identical)
+  train_days: 5             # first 5 distinct days
+  val_days: 1               # next 1 day
+  test_days: 1              # last day
+
+triplet:
+  timestep: 0.5             # interpolate the midpoint
+  min_gap_min: 4            # cadence tolerance (minutes)
+  max_gap_min: 6
+  step: 3                   # frames advanced between triplets.
+                            # 3 => each frame used once (no duplicate storage);
+                            # 1 => dense overlapping triplets (~3x more data)

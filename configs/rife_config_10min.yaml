@@ -1,0 +1,40 @@
+model:
+  name: RIFE
+  input_channels: 1               # single TIR band (vs 3 for RGB)
+  load_pretrained: false          # set true + path to warm-start from RGB weights
+  pretrained_path: pretrained/RIFE_trained_model/flownet.pkl
+
+training:
+  epochs: 100
+  batch_size: 16                  # better GPU utilization on the 4060; drop to 8 if CUDA OOM
+  learning_rate: 1.0e-4
+  min_learning_rate: 1.0e-6
+  lr_scheduler: CosineAnnealingLR
+  optimizer: AdamW
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  loss:
+    l1_weight: 1.0
+    perceptual_weight: 0.01
+
+data:
+  processed_dir: data/processed_10min   # harder 10-min-gap dataset (t, t+10, t+20)
+  patch_size: 256
+  augmentation:
+    random_flip: true
+    random_rotate90: true
+  num_workers: 4                 # .npz decompression is CPU-bound; keep the GPU fed
+  pin_memory: true
+
+evaluation:
+  eval_every_n_epochs: 5
+  save_best_metric: psnr          # higher is better
+
+hardware:
+  device: cuda                    # falls back to cpu automatically
+  precision: 16                   # mixed precision (amp)
+  compile: false                  # see rife_config.yaml note (Windows Triton/MSVC)
+
+logging:
+  checkpoint_dir: outputs/checkpoints/rife_10min   # separate from the 5-min model
+  log_every_n_steps: 50

@@ -1,0 +1,21 @@
+# Normalize line endings: store text as LF in the repo, check out native.
+* text=auto
+
+# Explicitly treat these as text
+*.py   text
+*.md   text
+*.yaml text
+*.yml  text
+*.txt  text
+*.json text
+*.js   text
+*.css  text
+*.html text
+
+# Binary (never touch)
+*.png  binary
+*.jpg  binary
+*.pt   binary
+*.npz  binary
+*.nc   binary
+*.h5   binary

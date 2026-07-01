@@ -1,0 +1,34 @@
+# Only the packages this project actually imports. All are pip wheels —
+# no C/Cython compiler needed. `pip install -r requirements.txt` works directly.
+#
+# NOTE on torch: if you need the CUDA build, install it first from the CUDA
+# index, then run this file (pip will see torch already satisfied):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+# ─── Core ───
+numpy
+torch>=2.1
+torchvision                      # VGG16 perceptual loss (src/models/losses.py)
+
+# ─── Data I/O ───
+xarray
+h5netcdf                         # xarray NetCDF backend used in preprocess.py
+h5py                             # INSAT-3DS .h5 reader (download_insat.py)
+s3fs                             # GOES-19 download from public S3 (download_goes.py)
+
+# ─── Optical-flow baseline (TV-L1) ───
+opencv-contrib-python-headless   # provides cv2 + cv2.optflow; do NOT also install
+                                 # opencv-python-headless (the two conflict)
+
+# ─── Metrics ───
+scikit-image                     # PSNR / SSIM
+lpips                            # LPIPS perceptual distance
+piqa                             # FSIM
+
+# ─── Visualization / reporting ───
+matplotlib                       # comparison bar charts + example grid (compare.py)
+Pillow                           # PNG rendering for the comparison site (build_site.py)
+
+# ─── Utilities ───
+pyyaml                           # config loading
+tqdm
